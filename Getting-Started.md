@@ -4,16 +4,34 @@ Install Keel, connect a cluster, and open your first workload.
 
 ## Install
 
-For automatic updates in Orca 1.4.315 or later, add `https://github.com/eldridgeh/keel.git` as a **catalog source** on branch `main` in Settings → Plugins. Install Keel from that catalog and enable automatic updates. A direct Git install stays separate from the catalog update channel. If you already installed via Git, switch to the catalog installation. The equivalent macOS commands are
+Keel is available over HTTPS without a GitHub account, token or SSH key. You need Git on the Orca host and Orca Desktop 1.4.315 or later.
+
+### In Orca Desktop
+
+1. Open **Settings → Plugins**. Add a catalog source with the URL `https://github.com/eldridgeh/keel.git` and branch `main`.
+2. Confirm the publisher is **eldridgeh** and review the catalog approval.
+3. Choose **Keel for Kubernetes** from the catalog. Review its worker permissions and approve the installation if you trust the source.
+4. Open **Keel** in the sidebar. On a new host, choose **Choose kubeconfig** to connect to Kubernetes. Cluster access requires your own Kubernetes credentials.
+
+For automatic updates, enable them on the catalog installation. Existing SSH catalog users can keep their catalog entry. A direct Git install uses a separate update channel.
+
+### From the command line
+
+On macOS, add the catalog first. On Linux, replace `orca` with `orca-ide`.
 
 ```sh
 orca plugin catalog add https://github.com/eldridgeh/keel.git --ref main
+```
+
+Review the source and run the approval command Orca prints. Then install Keel.
+
+```sh
 orca plugin install eldridgeh.keel
 ```
 
-HTTPS uses your host’s Git credentials while the repository is private. Confirm that Git can read the repository on the machine running Orca. Existing SSH catalog users can keep their catalog entry. If the plugin fetch asks for credentials, check HTTPS access on that host before retrying.
+Review the permissions and run the second approval command for that exact build. Confirm that `orca plugin list` shows `eldridgeh.keel` and open it with `orca plugin open eldridgeh.keel`.
 
-On Linux, use `orca-ide` for the CLI name. Orca shows the requested access and the approval command for that exact build. Open **Keel** in the sidebar. Add a working kubeconfig and choose a context. The panel, Kubernetes SDK, terminal and MCP server ship together. No separate installation of Node.js, npm, kubectl, a terminal app or Helm is needed.
+The panel, Kubernetes SDK, terminal and MCP server ship together. No separate installation of Node.js, npm, kubectl, a terminal app or Helm is needed.
 
 The [official Kubernetes JavaScript SDK](https://github.com/kubernetes-client/javascript) runs in Orca's separate worker. Discovery and resource operations use authenticated asynchronous requests. Logs stream over HTTP, and Pod terminals and port forwards use WebSockets. No Kubernetes command line runs in the panel or worker.
 
