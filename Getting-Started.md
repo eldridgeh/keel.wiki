@@ -4,12 +4,14 @@ Install Keel, connect a cluster, and open your first workload.
 
 ## Install
 
-For automatic updates in Orca 1.4.315 or later, add `git@github.com:eldridgeh/keel.git` as a **catalog source** on branch `main` in Settings → Plugins. Install Keel from that catalog and enable automatic updates. A direct Git install stays separate from the catalog update channel. If you already installed via Git, switch to the catalog installation. The equivalent macOS commands are
+For automatic updates in Orca 1.4.315 or later, add `https://github.com/eldridgeh/keel.git` as a **catalog source** on branch `main` in Settings → Plugins. Install Keel from that catalog and enable automatic updates. A direct Git install stays separate from the catalog update channel. If you already installed via Git, switch to the catalog installation. The equivalent macOS commands are
 
 ```sh
-orca plugin catalog add git@github.com:eldridgeh/keel.git --ref main
+orca plugin catalog add https://github.com/eldridgeh/keel.git --ref main
 orca plugin install eldridgeh.keel
 ```
+
+HTTPS uses your host’s Git credentials while the repository is private. Confirm that Git can read the repository on the machine running Orca. Existing SSH catalog users can keep their catalog entry. If the plugin fetch asks for credentials, check HTTPS access on that host before retrying.
 
 On Linux, use `orca-ide` for the CLI name. Orca shows the requested access and the approval command for that exact build. Open **Keel** in the sidebar. Add a working kubeconfig and choose a context. The panel, Kubernetes SDK, terminal and MCP server ship together. No separate installation of Node.js, npm, kubectl, a terminal app or Helm is needed.
 

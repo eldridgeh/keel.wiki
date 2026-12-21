@@ -1,6 +1,6 @@
 Keel brings Kubernetes into Orca. Use these guides to work through an incident yourself or share selected evidence with an agent.
 
-**First visit?** Start with [Getting Started](https://github.com/eldridgeh/keel/wiki/Getting-Started) and choose a least-privilege kubeconfig. Before enabling direct tools, read [Agents and MCP](https://github.com/eldridgeh/keel/wiki/Agents-and-MCP). An agent can use any context in the loaded configuration.
+**First visit?** Start with [Getting Started](https://github.com/eldridgeh/keel/wiki/Getting-Started) and choose a least-privilege kubeconfig. Before enabling direct tools, read [Agents and MCP](https://github.com/eldridgeh/keel/wiki/Agents-and-MCP). On v1.3.3 and earlier, agents can use any context in the loaded configuration.
 
 - **[Getting Started](https://github.com/eldridgeh/keel/wiki/Getting-Started)**  Install Keel, connect a cluster, and open your first workload.
 - **[Access and Permissions](https://github.com/eldridgeh/keel/wiki/Access-and-Permissions)**  Check which identity a request uses and what data leaves the host.
