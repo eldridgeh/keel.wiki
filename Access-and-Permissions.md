@@ -1,14 +1,35 @@
-Check which identity a request uses and what data leaves the host.
+## Why Orca shows “Full access”
 
-## Access and data
+Keel runs a local Node.js process called a **trusted worker**. It runs with your operating system account’s access on the Orca host. Orca’s warning describes what that process could do, including reading files and using credentials available to your account. The warning alone does not indicate that Keel has accessed a saved login or SSH key.
 
-Keel is a trusted worker running as your OS user. It asks Orca for plugin storage, workspace reads, workspace actions for the editor tab and agent launches. Kubernetes authorization is enforced by the cluster. The plugin can perform real writes, including applying manifests and removing resources. The worker keeps navigation settings in Orca's plugin storage and runs local processes for Helm, configured credential helpers and bot handoffs. Logs and sample history are held in memory. Keel has no hosted backend, user analytics or account. Optional monitoring systems store the data sent to them according to their own settings.
+**Start with a trusted kubeconfig and a read-only Kubernetes identity scoped to one namespace.** You can explore workloads without enabling agent tools or installing monitoring. Kubernetes permissions limit actions in the cluster. They do not restrict the worker’s access to your computer.
 
-Agent drafts exclude raw Secret evidence and kubeconfig file contents. An agent with MCP access can read Secrets directly if its kubeconfig permits that. Logs, diffs, other manifests and paths can still reveal private information. Check the final text before sending. For both bots and workspace agents, the local CLI receives the prompt as an argument. It may be visible to other processes with access to the local process list during the call. Orca and the chosen provider may retain messages and automation history.
+### What Keel uses
+
+| Feature | Access involved |
+| --- | --- |
+| Connect to a cluster | Keel reads your selected kubeconfig, or uses `KUBECONFIG` or `~/.kube/config`. It can read referenced certificates, keys and token files and run credential helpers named in the configuration. Only open [kubeconfigs you trust](https://kubernetes.io/docs/concepts/configuration/organize-cluster-access-kubeconfig/). |
+| Inspect or change workloads | Keel contacts the Kubernetes API with the selected credentials. Depending on your permissions, it can read logs and Secrets, apply manifests, scale or delete resources, open a Pod shell and forward ports to localhost. |
+| Use Helm | Keel can download Helm from `get.helm.sh`, verify its checksum and run it locally. Installing a chart can contact a chart repository and change cluster resources. |
+| Work in Orca | Keel uses plugin storage to remember navigation, reads workspace information, opens the wide editor view and can launch an agent with a prompt you send. |
+
+### What “Its commands can act for you or your agents” means
+
+**Ask agent** opens an editable draft. Keel excludes raw Secret evidence and kubeconfig contents from drafts. Check logs, diffs, paths and other manifests for sensitive data before sending. Keel can pass the prompt to the local Orca CLI as a command argument, which may be visible to processes that can inspect command lines. Orca and the selected provider may retain messages and automation history.
+
+**MCP** gives enabled agents direct tools. Reviewing a draft does not approve or restrict later tool calls. An agent can read Secrets, run commands in Pods or delete resources if its Kubernetes identity allows it. Leave MCP disabled if you only want to share reviewed text.
+
+Since v1.3.4, Keel’s MCP server requires the context selected in the panel. Earlier versions allow other contexts in the loaded files. Use a dedicated kubeconfig and grant only the verbs and resources you need. See [Agents and MCP](https://github.com/eldridgeh/keel/wiki/Agents-and-MCP) and [Kubernetes RBAC good practices](https://kubernetes.io/docs/concepts/security/rbac-good-practices/).
+
+### Storage and updates
+
+Keel saves navigation in Orca’s plugin storage. It writes the runtime location and a selection snapshot, including kubeconfig paths, under `~/.config/keel/` for the local MCP process. Keel keeps log and metric samples in memory. It has no hosted backend, user analytics or Keel account. Optional monitoring systems retain data according to their own settings.
+
+Orca can update the worker’s code without another prompt when the source and declared access stay the same. Review the publisher and [release history](https://github.com/eldridgeh/keel/tags) when deciding whether to trust updates.
 
 ## Permissions and contexts
 
-A single kubeconfig can hold several contexts, even different users for the same cluster. **Cluster context** switches the panel to the selected credentials and their default namespace. If your user cannot list namespaces, use **Namespace → Enter name…** to open one you can access. Switching contexts discards the previous permission decisions. [MCP agents can select another context in the same file](https://github.com/eldridgeh/keel/wiki/Agents-and-MCP).
+A single kubeconfig can hold several contexts, even different users for the same cluster. **Cluster context** switches the panel to the selected credentials and their default namespace. If your user cannot list namespaces, use **Namespace → Enter name…** to open one you can access. Switching contexts discards the previous permission decisions. After a switch, wait for the panel to finish loading and have the agent read `keel_selection` again.
 
 Keel asks the [Kubernetes authorizer](https://kubernetes.io/docs/reference/access-authn-authz/authorization/#checking-api-access) about an action with a `SelfSubjectAccessReview`. Hover over a disabled control or focus it with the keyboard to see the missing permission. For example, a user who can patch `deployments/scale` may still be unable to patch the Deployment itself. **Cluster tools → Permissions** checks a particular verb, resource, name and subresource.
 
